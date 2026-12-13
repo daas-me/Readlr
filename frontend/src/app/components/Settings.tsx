@@ -1,4 +1,5 @@
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Volume2, Bell, Moon, Globe, User, Shield, ChevronRight, X, Lock, Check, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../modules/auth/auth.context";
@@ -137,7 +138,7 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
         } else toast.error("Settings could not load", { description: "Your saved preferences are unavailable. Please try again later." });
         if (learnerRes.ok) {
           const data = await learnerRes.json();
-          setCurrentAvatar(data.learner.avatar);
+          if (data.learner.avatar) setCurrentAvatar(data.learner.avatar);
           setLearnerId(data.learner.id);
         }
       } catch (err) {
@@ -345,6 +346,7 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
   }
 
   return (
+    <Dialog.Root open={showAvatarPicker} onOpenChange={setShowAvatarPicker}>
     <div className="settings-page size-full relative isolate overflow-auto">
       <ReadingWorldBackdrop welcome/>
       <div className="settings-inset min-h-full">
@@ -510,11 +512,7 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
                   <ChevronRight className="w-4 h-4 text-[var(--ink-muted)]" />
                 </button>
 
-                {/* Change avatar — opens popup */}
-                <button
-                  onClick={() => setShowAvatarPicker(true)}
-                  className="settings-link w-full py-3.5 flex items-center justify-between text-left transition-colors"
-                >
+                <Dialog.Trigger className="settings-link w-full py-3.5 flex items-center justify-between text-left transition-colors">
                   <div className="flex items-center gap-3">
                     <span>Change avatar</span>
                     <AvatarFrame assetKey={equippedAssetKey} size={32}>
@@ -522,7 +520,7 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
                     </AvatarFrame>
                   </div>
                   <ChevronRight className="w-4 h-4 text-[var(--ink-muted)]" />
-                </button>
+                </Dialog.Trigger>
               </div>
             </motion.section>
 
@@ -557,109 +555,80 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
         </div>
       </div>
 
-      {/* Avatar picker popup */}
-      <AnimatePresence>
-        {showAvatarPicker && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowAvatarPicker(false)}
-              className="fixed inset-0 bg-black/30 z-40"
-            />
-
-            {/* Modal */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 16 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            >
-              <div className="bg-card rounded-2xl p-6 border border-[var(--hairline)] w-full max-w-sm shadow-xl">
-                <div className="flex items-center justify-between mb-5">
-                  <div>
-                    <h3 className="text-lg text-[var(--ink)]">Pick your avatar!</h3>
-                    <p className="text-xs text-[var(--ink-muted)] mt-0.5">Choose your favourite character</p>
-                  </div>
+      <Dialog.Portal>
+        <Dialog.Overlay className="reading-tour-shade"/>
+        <Dialog.Content className="settings-avatar-picker" aria-describedby={undefined}>
+          <header>
+            <Dialog.Title>Change avatar</Dialog.Title>
+            <Dialog.Close aria-label="Close avatar picker" title="Close avatar picker"><X size={20}/></Dialog.Close>
+          </header>
+          <div className="settings-avatar-choices">
+            <section>
+              <h3>Pick your avatar!</h3>
+              <div className="grid grid-cols-4 gap-3">
+                {AVATAR_OPTIONS.map((emoji) => (
                   <button
-                    aria-label="Close avatar picker"
-                    title="Close avatar picker"
-                    onClick={() => setShowAvatarPicker(false)}
-                    className="w-8 h-8 bg-[var(--paper)] rounded-lg flex items-center justify-center hover:bg-[var(--paper-deep)] transition-colors"
+                    key={emoji}
+                    aria-label={`Choose ${emoji} avatar`}
+                    aria-pressed={currentAvatar === emoji}
+                    onClick={() => handlePickAvatar(emoji)}
+                    disabled={isSaving}
+                    className={`h-14 rounded-xl text-3xl flex items-center justify-center transition-all hover:scale-110 ${
+                      currentAvatar === emoji
+                        ? "bg-[var(--settings-tint)] ring-2 ring-[var(--settings-focus)]"
+                        : "bg-[var(--paper)] hover:bg-[var(--paper-deep)]"
+                    }`}
                   >
-                    <X className="w-4 h-4 text-[var(--ink-soft)]" />
+                    {emoji}
                   </button>
-                </div>
-
-                <div className="grid grid-cols-4 gap-3">
-                  {AVATAR_OPTIONS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      aria-label={`Choose ${emoji} avatar`}
-                      aria-pressed={currentAvatar === emoji}
-                      onClick={() => handlePickAvatar(emoji)}
-                      disabled={isSaving}
-                      className={`h-14 rounded-xl text-3xl flex items-center justify-center transition-all hover:scale-110 ${
-                        currentAvatar === emoji
-                          ? "bg-[var(--accent-soft)] ring-2 ring-[#4F46E5]"
-                          : "bg-[var(--paper)] hover:bg-[var(--paper-deep)]"
-                      }`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-
-                {isSaving && (
-                  <p className="text-xs text-center text-[var(--ink-muted)] mt-4">Saving...</p>
-                )}
-
-                {/* Frame picker */}
-                <div className="mt-5 pt-5 border-t border-[var(--hairline)]">
-                  <h3 className="text-sm text-[var(--ink)] mb-3">Pick a frame!</h3>
-                  <div className="grid grid-cols-5 gap-3">
-                    {frames.map((frame) => (
-                      <button
-                        key={frame.id}
-                        onClick={() => frame.unlocked && handleSelectFrame(frame.id, frame.name)}
-                        disabled={!frame.unlocked}
-                        title={
-                          frame.unlocked
-                            ? frame.name
-                            : `${frame.name} — ${frame.design_notes ?? "Locked"}`
-                        }
-                        className={`flex flex-col items-center gap-1 ${frame.unlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
-                      >
-                        <div className={`relative ${frame.unlocked ? "" : "opacity-40 grayscale"}`}>
-                          <AvatarFrame assetKey={frame.asset_key} size={44}>
-                            <span className="text-base">{currentAvatar}</span>
-                          </AvatarFrame>
-                          {frame.equipped && (
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-[var(--settings-action)] rounded-full flex items-center justify-center">
-                              <Check className="w-2.5 h-2.5 text-white" />
-                            </div>
-                          )}
-                          {!frame.unlocked && (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <Lock className="w-3.5 h-3.5 text-[var(--ink-soft)]" />
-                            </div>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-[var(--ink-muted)] text-center leading-tight">
-                          {frame.name}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                ))}
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+
+              {isSaving && (
+                <p className="text-xs text-center text-[var(--ink-muted)] mt-4">Saving...</p>
+              )}
+            </section>
+            <section>
+              <h3>Pick a frame!</h3>
+              <div className="settings-frame-choices">
+                {frames.map((frame) => (
+                  <button
+                    key={frame.id}
+                    aria-pressed={frame.equipped}
+                    onClick={() => frame.unlocked && handleSelectFrame(frame.id, frame.name)}
+                    disabled={!frame.unlocked}
+                    title={
+                      frame.unlocked
+                        ? frame.name
+                        : `${frame.name} — ${frame.design_notes ?? "Locked"}`
+                    }
+                    className={`flex flex-col items-center gap-1 ${frame.unlocked ? "cursor-pointer" : "cursor-not-allowed"}`}
+                  >
+                    <div className={`relative ${frame.unlocked ? "" : "opacity-40 grayscale"}`}>
+                      <AvatarFrame assetKey={frame.asset_key} size={44}>
+                        <span className="text-base">{currentAvatar}</span>
+                      </AvatarFrame>
+                      {frame.equipped && (
+                        <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-[var(--settings-action)] rounded-full flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5 text-white" />
+                        </div>
+                      )}
+                      {!frame.unlocked && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Lock className="w-3.5 h-3.5 text-[var(--ink-soft)]" />
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-xs text-[var(--ink-soft)] text-center leading-tight">
+                      {frame.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
       {/* Avatar confirmation pop-up */}
       <GrownUpConfirm className="settings-confirm" open={showAvatarConfirm} question="Save these changes?" busy={isSaving}
         onConfirm={handleConfirmAvatar} onCancel={handleCancelAvatar}>
@@ -691,5 +660,6 @@ export function Settings({ onNavigate, onAvatarUpdate, onBookDownloads }: Settin
         </div>
       </GrownUpConfirm>
     </div>
+    </Dialog.Root>
   );
 }

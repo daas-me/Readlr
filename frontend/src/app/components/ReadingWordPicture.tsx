@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from 'react';
-import { Volume2 } from 'lucide-react';
 import { IllustrationSurface } from './IllustrationSurface';
 import { ReadingAnchorArt } from './ReadingAnchorArt';
 
@@ -44,13 +43,9 @@ const SHAPES: Record<string, ReactNode> = {
 
 export function hasWordScene(word: string) { return Boolean(WORD_SCENES[word]); }
 
-export function ReadingWordPicture({ word, onHear, hearDisabled }: { word: string; onHear?: (line: string) => void; hearDisabled?: boolean }) {
+export function ReadingWordPicture({ word }: { word: string }) {
   const surface = `book-${useId().replace(/:/g, '')}`;
-  const scene = WORD_SCENES[word];
-  if (scene) return <div className="reading-word-scene" role="note" aria-label={`Picture this: ${scene}`}>
-    <p>{scene}</p>
-    {onHear && <button type="button" className="reading-icon" title="Hear the scene" aria-label="Hear the scene" disabled={hearDisabled} onClick={() => onHear(scene)}><Volume2/></button>}
-  </div>;
+  if (hasWordScene(word)) return null;
   const art = SHAPES[word]
     ? <svg className="storybook-object-art" viewBox="0 0 200 170" role="img" aria-label={word}><defs><IllustrationSurface id={surface}/></defs><ellipse cx="100" cy="160" rx="57" ry="6" fill="#51318a" opacity=".1"/><g filter={`url(#${surface})`} strokeLinejoin="round" strokeLinecap="round">{SHAPES[word]}</g></svg>
     : <ReadingAnchorArt word={word}/>;

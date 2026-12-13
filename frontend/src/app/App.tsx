@@ -21,7 +21,7 @@ import { setBackgroundMusicLoggedIn } from "../hooks/backgroundMusic";
 import { NavigationHeader } from "./components/NavigationHeader";
 import { StudentSurvey } from "./components/StudentSurvey";
 import { Landing } from "./components/Landing";
-import type { ComponentType } from "react";
+import { lazy, Suspense } from "react";
 import { WelcomeScreen } from "./components/WelcomeScreen";
 import { ChildSetup } from "./components/ChildSetup";
 import { useFrames } from './hooks/useFrames';
@@ -179,17 +179,12 @@ const CVC_MAP: Record<number, { word: string }> = {
 
 
 
-// The design preview is intentionally untracked; clean checkouts use the normal landing page.
-const ExperimentalLanding = import.meta.env.DEV
-  ? Object.values(import.meta.glob<ComponentType<{onGetStarted:()=>void;onSignIn:()=>void;onTeacher:()=>void}>>(
-      "./components/ExperimentalLanding.tsx", {eager:true, import:"ExperimentalLanding"}
-    ))[0]
-  : undefined;
+const AboutReadlr = lazy(() => import("./components/AboutReadlr"));
 
 type Screen =
   | "survey"
   | "landing"
-  | "landing-experimental"
+  | "about"
   | "auth"
   | "welcome"
   | "stage-selection"
@@ -222,7 +217,7 @@ function parseAppPath(pathname: string): AppRouteState {
   const path = pathname.replace(/\/+$/, "") || "/";
 
   if (path === "/") return DEFAULT_ROUTE;
-  if (path === "/landing-experimental") return { screen: ExperimentalLanding ? "landing-experimental" : "landing" };
+  if (path === "/about" || path === "/landing-experimental") return { screen: "about" };
   if (path === "/login") return { screen: "auth", authMode: "login" };
   if (path === "/register") return { screen: "auth", authMode: "register" };
   if (path === "/profile/setup") return { screen: "welcome" };
@@ -266,8 +261,8 @@ function buildAppPath(screen: Screen, stageId: number, levelId: number, authMode
   switch (screen) {
     case "landing":
       return "/";
-    case "landing-experimental":
-      return "/landing-experimental";
+    case "about":
+      return "/about";
     case "auth":
       return authMode === "login" ? "/login" : "/register";
     case "welcome":
@@ -451,7 +446,7 @@ function AppContent() {
   const learnerProfileRecovery = useRef<ReturnType<typeof recoverConnection> | null>(null);
   const needsChildSetup = !!token && setupFor === token;
   const [isLevelJustCompleted, setIsLevelJustCompleted] = useState(false);
-  const publicScreens: Screen[] = ["landing", "landing-experimental", "auth", ...(import.meta.env.DEV ? ['reading-review' as const] : [])];
+  const publicScreens: Screen[] = ["landing", "about", "auth", ...(import.meta.env.DEV ? ['reading-review' as const] : [])];
   const isPublicScreen = publicScreens.includes(currentScreen);
 
   useEffect(() => {
@@ -486,7 +481,9 @@ function AppContent() {
   useEffect(() => {
     const nextPath = buildAppPath(currentScreen, selectedStage, selectedLevel, authMode);
     if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, "", nextPath);
+      if (window.location.pathname === "/landing-experimental" && nextPath === "/about") {
+        window.history.replaceState({}, "", nextPath);
+      } else window.history.pushState({}, "", nextPath);
     }
   }, [currentScreen, selectedStage, selectedLevel, authMode]);
 
@@ -550,7 +547,7 @@ function AppContent() {
         }
         throw error;
       }
-    }, () => setRecoveringFor(token));
+    }, () => setRecoveringFor(token), { quietFirstRetry: true });
     learnerProfileRecovery.current = job;
     return () => job.stop();
   }, [needsLearnerProfile, user?.name, token, freshLogin, expireSession]);
@@ -746,13 +743,15 @@ function AppContent() {
     setCurrentScreen("welcome");
   };
 
-  const noHeaderScreens = ["landing", "landing-experimental", "auth", "welcome", "story-scene", "chapter-bridge", "level-map", "game", "vowel-power-complete"];
+  const noHeaderScreens = ["landing", "about", "auth", "welcome", "story-scene", "chapter-bridge", "level-map", "game", "vowel-power-complete"];
   const showLearnerHeader = user?.role === "learner" && !noHeaderScreens.includes(currentScreen);
 
   if(currentScreen==='reading-review'&&import.meta.env.DEV) return <ReadingReview onBack={()=>setCurrentScreen(isAuthenticated?(user?.role==='admin'?'admin-learners':'stage-selection'):'landing')} onSignIn={!isAuthenticated?handleSignIn:undefined}/>;
 
-  if (currentScreen === "landing-experimental" && ExperimentalLanding) {
-    return <ExperimentalLanding onGetStarted={() => setCurrentScreen("landing")} onSignIn={handleSignIn} onTeacher={handleSignIn} />;
+  if (currentScreen === "about") {
+    return <Suspense fallback={<div role="status">Opening Readlr...</div>}>
+      <AboutReadlr onGetStarted={handleGetStarted} onSignIn={handleSignIn} onHome={() => setCurrentScreen("landing")} />
+    </Suspense>;
   }
 
   if (needsChildSetup && isAuthenticated && token && user?.role === "learner") {
@@ -770,7 +769,7 @@ function AppContent() {
     );
   }
   if (currentScreen === "landing") {
-    return <Landing onGetStarted={handleGetStarted} onSignIn={handleSignIn} />;
+    return <Landing onGetStarted={handleGetStarted} onSignIn={handleSignIn} onAbout={() => setCurrentScreen("about")} />;
   }
 
   if (currentScreen === "auth") {
@@ -783,7 +782,7 @@ function AppContent() {
   }
 
   if (!isAuthenticated && !isPublicScreen) {
-    return <Landing onGetStarted={handleGetStarted} onSignIn={handleSignIn} />;
+    return <Landing onGetStarted={handleGetStarted} onSignIn={handleSignIn} onAbout={() => setCurrentScreen("about")} />;
   }
 
   if (currentScreen === 'reading-review') {

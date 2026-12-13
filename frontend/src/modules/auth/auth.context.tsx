@@ -110,7 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         throw err;
       }
-    }, () => setReconnecting(true));
+    }, () => setReconnecting(true), { quietFirstRetry: true });
     recovery.current = job;
     return () => job.stop();
   }, [expireSession]);

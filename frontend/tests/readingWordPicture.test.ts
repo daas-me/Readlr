@@ -26,5 +26,11 @@ test('independent checkpoints hide the picture until after the response', () => 
   const journey = read('ReadingJourney.tsx');
   assert.match(journey, /\(!checkpoint\|\|done\)&&<ReadingWordPicture/);
   assert.match(journey, /done&&active\.kind!=='read'&&active\.kind!=='meaning'&&<ReadingWordPicture/);
-  assert.match(journey, /function hearScene[\s\S]{0,120}setHeard\(true\);setHelped\(true\)/);
+});
+
+test('a spoken example is a requested practice hint, not an automatic picture or reward', () => {
+  const journey = read('ReadingJourney.tsx');
+  assert.match(read('ReadingWordPicture.tsx'), /if \(hasWordScene\(word\)\) return null/);
+  assert.match(journey, /hint==='picture'\?WORD_SCENES\[active.word\]:undefined/);
+  assert.match(journey, /if\(scene\)\{setHeard\(true\);setHelped\(true\)/);
 });

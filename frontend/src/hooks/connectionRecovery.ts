@@ -18,7 +18,7 @@ export function recoveryDelay(failures: number, random = Math.random()) {
   return Math.round(Math.min(30_000, 2_000 * 2 ** Math.min(4, Math.max(0, failures - 1))) * (0.9 + random * 0.2));
 }
 
-export function recoverConnection(attempt: (signal: AbortSignal) => Promise<void>, onFailure: () => void) {
+export function recoverConnection(attempt: (signal: AbortSignal) => Promise<void>, onFailure: () => void, { quietFirstRetry = false } = {}) {
   const controller = new AbortController();
   let running = false, finished = false, failures = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,8 +32,10 @@ export function recoverConnection(attempt: (signal: AbortSignal) => Promise<void
       finished = true;
     } catch {
       if (controller.signal.aborted) return;
-      onFailure();
-      if (!document.hidden) timer = setTimeout(retry, recoveryDelay(++failures));
+      failures++;
+      // Keep the normal opening screen for one transient profile failure.
+      if (!quietFirstRetry || failures > 1 || navigator.onLine === false) onFailure();
+      if (!document.hidden) timer = setTimeout(retry, recoveryDelay(failures));
     } finally {
       running = false;
     }
