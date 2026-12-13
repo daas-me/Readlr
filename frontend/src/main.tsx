@@ -6,6 +6,7 @@ import "./app/components/worldDestinations.css";
 import "./app/components/chroniclePages.css";
 import "./app/components/learnerWorldConsistency.css";
 import "./app/components/activityImmersion.css";
+import "./app/components/bookViewport.css";
 import { Toaster } from "./app/components/ui/sonner";
 import { startBackgroundMusic } from "./hooks/backgroundMusic";
 

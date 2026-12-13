@@ -1,4 +1,4 @@
-.settings-page,.settings-select-menu,.settings-confirm{
+.settings-page,.settings-select-menu,.settings-confirm,.settings-avatar-picker{
   --settings-action:#11685d;
   --settings-action-hover:#0b5148;
   --settings-accent:#11685d;
@@ -8,7 +8,7 @@
   --settings-danger:#b32632;
   letter-spacing:0;
 }
-.dark :is(.settings-page,.settings-select-menu,.settings-confirm){
+.dark :is(.settings-page,.settings-select-menu,.settings-confirm,.settings-avatar-picker){
   --settings-accent:#92ddca;
   --settings-focus:#92ddca;
   --settings-tint:#203b37;
@@ -16,6 +16,36 @@
   --settings-danger:#ff9fa9;
 }
 .settings-page>.reading-world-scenery{position:fixed}
+.settings-avatar-picker{
+  position:fixed;inset:0;margin:auto;z-index:1001;
+  width:min(760px,calc(100% - 24px));height:fit-content;max-height:calc(100dvh - 24px);
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:8px;border:1px solid var(--settings-border);
+  background:var(--card);color:var(--ink);box-shadow:var(--shadow-lift);
+}
+.settings-avatar-picker header{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px 10px 20px;border-bottom:1px solid var(--settings-border);
+}
+.settings-avatar-picker h2{font-size:21px;font-weight:700}
+.settings-avatar-picker header button{
+  width:44px;height:44px;display:grid;place-items:center;
+  color:var(--settings-accent);background:var(--settings-tint);border-radius:50%;
+}
+.settings-avatar-picker button:focus-visible{outline:3px solid var(--settings-focus);outline-offset:3px}
+.settings-avatar-choices{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+  gap:28px;align-items:start;
+}
+.settings-avatar-choices h3{font-size:16px;font-weight:600;margin:0 0 16px}
+.settings-frame-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:12px 8px}
+.settings-frame-choices button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:639px){
+  .settings-avatar-picker{max-width:420px}
+  .settings-avatar-choices{grid-template-columns:minmax(0,1fr);padding:16px;gap:20px}
+  .settings-avatar-choices section+section{border-top:1px solid var(--settings-border);padding-top:16px}
+}
 .settings-inset{padding:28px 24px}
 .settings-panel{padding:24px;background:color-mix(in srgb,var(--paper) 96%,transparent);border:1px solid var(--settings-border);border-radius:8px;box-shadow:var(--shadow-lift)}
 .settings-heading{margin-bottom:20px}

@@ -18,9 +18,10 @@
 .chronicle-static-spread{display:flex;height:100%;overflow:hidden}
 .chronicle-static-spread>.chronicle-half{width:50%;flex-shrink:0}
 .chronicle-half{position:relative;height:100%;overflow:hidden}
-.chronicle-half-content{position:absolute;top:0;left:0;width:200%;height:100%}
-.chronicle-half.half-1>.chronicle-half-content{left:-100%}
-.chronicle-half.is-single>.chronicle-half-content{width:100%;left:0}
+.chronicle-page-frame{width:100%;height:100%}
+.chronicle-half>.chronicle-page-frame{position:absolute;top:0;left:0;width:200%}
+.chronicle-half.half-1>.chronicle-page-frame{left:-100%}
+.chronicle-half.is-single>.chronicle-page-frame{width:100%;left:0}
 .single-page .chronicle-static-spread>.chronicle-half{width:100%}
 .chronicle-volume .album-paper-stack:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:18px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#53645620,transparent);pointer-events:none;z-index:4}
 .chronicle-volume .single-page .album-paper-stack:after{display:none}
@@ -28,7 +29,6 @@
 /* Horizontal swipes turn the page; vertical drags still scroll the page. */
 .chronicle-volume .album-binding,.chronicle-volume .album-binding *{touch-action:pan-y}
 .chronicle-volume .album-leaf-front,.chronicle-volume .album-leaf-back{box-shadow:0 0 18px #263e4626}
-.chronicle-volume[aria-label] .chronicle-half .chronicle-page{overflow:hidden}
 .chronicle-page{height:100%;background:#fffef8;overflow:auto;color:#2d4444}
 @media(min-width:701px){
   .chronicle-story-spread{height:100%;min-height:0}

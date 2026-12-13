@@ -120,18 +120,6 @@
 /* While a page turns, the page underneath fills the book (its height is held by ChroniclePages). */
 .chronicle-volume.is-turning .chronicle-static-spread{position:absolute;inset:0;height:auto}
 
-/* ---- Safety net for any screen: when the current page cannot fit at a readable size (very short or
-   narrow windows, zoomed-in browsers), ChroniclePages adds .is-flowing. The book then keeps its natural
-   height and the screen scrolls, the same way phones work, so nothing is ever cut off. ---- */
-.chronicle-volume.is-flowing{flex:none;margin-bottom:8px}
-.chronicle-volume.is-flowing .album-binding{flex:none}
-.chronicle-volume.is-flowing .album-paper-stack{height:auto;min-height:360px}
-.chronicle-volume.is-flowing .album-paper-stack>.chronicle-page{height:auto;min-height:360px;overflow:visible}
-.chronicle-volume.is-flowing .chronicle-story-spread{height:auto;min-height:360px}
-.chronicle-volume.is-flowing .chronicle-story-spread>div:last-child{overflow:visible}
-.chronicle-volume.is-flowing .book-trail-page{height:auto;min-height:360px}
-.chronicle-volume.is-flowing .book-trail-page .book-page-map{flex:none;height:300px;min-height:300px!important}
-
 /* ---- Around 600px tall (small laptops, 1024x600 tablets): one more step of tightening so the book still fits. ---- */
 @media(min-width:701px) and (max-height:660px){
   .book-centered-world .book-world-header{padding:2px 24px}

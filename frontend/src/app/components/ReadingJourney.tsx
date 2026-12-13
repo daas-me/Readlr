@@ -1,10 +1,11 @@
 import {pathwayEvent} from '../hooks/validationEvents';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Crown, Flag, Headphones, Lightbulb, Mic, Puzzle, RotateCcw, Sparkles, TrainFront, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Crown, Flag, Headphones, Lightbulb, Mic, Puzzle, RotateCcw, SkipForward, Sparkles, TrainFront, Volume2 } from 'lucide-react';
 import { ARAL_VERSION, ARAL_MEDIA_VERSION, READING_CHAPTERS, makeReadingRound, readingEvidenceResult, shuffleReading, type ReadingChapter, type ReadingTask } from './aralCurriculum';
 import { SoundLearningCamp, CampSoundLesson } from './SoundLearningCamp';
 import type { SoundCard } from './aralCurriculum';
 import { ChronicleBlendLesson } from './ChronicleBlendLesson';
+import { useBookFit } from './useBookFit';
 import { ChronicleBookWorld } from './ChronicleBookWorld';
 import { AdventureBackdrop } from './AdventureArt';
 import { CHRONICLES } from './chronicleContent';
@@ -64,6 +65,8 @@ export function ReadingJourney({learnerId,previewMode=false,reviewMode=false,onB
   const [openChallenges,setOpenChallenges]=useState<number[]>(cachedAccess?.openChallenges??[]);
   const [lesson,setLesson]=useState<SoundCard|'blend'|null>(null);
   const [visited,setVisited]=useState<string[]>(()=>readGuidedReadingStops(learnerId));
+  const activityPaper=useRef<HTMLDivElement>(null);
+  useBookFit(activityPaper, Boolean(lesson || round));
   const [bookPage,setBookPage]=useState(0);
   const [saveError,setSaveError]=useState('');
   const [deviceProgress,setDeviceProgress]=useState(false);
@@ -181,8 +184,8 @@ export function ReadingJourney({learnerId,previewMode=false,reviewMode=false,onB
     return()=>{controller.abort();window.clearInterval(timer);window.removeEventListener('online',refresh);};
   },[learnerId,sandbox,round,initialTab]);
   if(initialTab==='camp')return <SoundLearningCamp learnerId={learnerId} onBack={onBack} reviewMode={reviewMode}/>;
-  if(lesson)return <div className={`chronicle-activity-shell ${activityLeaving?'is-completing':''}`}><div className="activity-exit-sparkles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(item=><i key={item}/>)}</div><div className="chronicle-activity-paper">{lesson==='blend'?<ChronicleBlendLesson learnerId={learnerId} index={chapter} onBack={()=>setLesson(null)} onComplete={()=>{const before=readGuidedReadingStops(learnerId);const next=saveGuidedReadingStop(learnerId,stopKey('blend'));celebrateStickers(before,next,completed);finishActivity('blend',()=>setVisited(next),pageAfterStop('blend',next,practiceFinished,completed.includes(selected.id)));}}/>:<CampSoundLesson onSupport={kind=>{if(!sandbox&&lessonTask.current)pathwayEvent(kind,selected.id,lesson.word,lessonTask.current);}} card={lesson} reviewMode={reviewMode} onBack={()=>setLesson(null)} onFinish={()=>{const before=readGuidedReadingStops(learnerId);const next=saveGuidedReadingStop(learnerId,stopKey(lesson.word));celebrateStickers(before,next,completed);const firstReward=selected.id==='gate'&&['mango','apple','top'].every(word=>next.includes(`gate:${word}`))&&!localStorage.getItem(`readlr_first_reward_v1_${learnerId}`);if(firstReward){localStorage.setItem(`readlr_first_reward_v1_${learnerId}`,'seen');setFeatureReward('Your Sticker Book and Sound Library are unlocked!');window.setTimeout(()=>setFeatureReward(''),4200);}finishActivity(lesson.word,()=>setVisited(next),pageAfterStop(lesson.word,next,practiceFinished,completed.includes(selected.id)));}}/>}</div></div>;
-  if(round)return <div data-book-checkpoint={round.checkpoint||undefined} className={`chronicle-activity-shell ${activityLeaving?'is-completing':''}`}><div className="activity-exit-sparkles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(item=><i key={item}/>)}</div><div className="chronicle-activity-paper"><ReadingRound key={`${round.chapter.id}-${round.checkpoint}`} learnerId={learnerId} previewMode={previewMode} reviewMode={reviewMode} localMode={deviceProgress} chapter={round.chapter} checkpoint={round.checkpoint}
+  if(lesson)return <div className={`chronicle-activity-shell ${activityLeaving?'is-completing':''}`}><div className="activity-exit-sparkles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(item=><i key={item}/>)}</div><div ref={activityPaper} className="chronicle-activity-paper">{lesson==='blend'?<ChronicleBlendLesson learnerId={learnerId} index={chapter} onBack={()=>setLesson(null)} onComplete={()=>{const before=readGuidedReadingStops(learnerId);const next=saveGuidedReadingStop(learnerId,stopKey('blend'));celebrateStickers(before,next,completed);finishActivity('blend',()=>setVisited(next),pageAfterStop('blend',next,practiceFinished,completed.includes(selected.id)));}}/>:<CampSoundLesson onSupport={kind=>{if(!sandbox&&lessonTask.current)pathwayEvent(kind,selected.id,lesson.word,lessonTask.current);}} card={lesson} reviewMode={reviewMode} onBack={()=>setLesson(null)} onFinish={()=>{const before=readGuidedReadingStops(learnerId);const next=saveGuidedReadingStop(learnerId,stopKey(lesson.word));celebrateStickers(before,next,completed);const firstReward=selected.id==='gate'&&['mango','apple','top'].every(word=>next.includes(`gate:${word}`))&&!localStorage.getItem(`readlr_first_reward_v1_${learnerId}`);if(firstReward){localStorage.setItem(`readlr_first_reward_v1_${learnerId}`,'seen');setFeatureReward('Your Sticker Book and Sound Library are unlocked!');window.setTimeout(()=>setFeatureReward(''),4200);}finishActivity(lesson.word,()=>setVisited(next),pageAfterStop(lesson.word,next,practiceFinished,completed.includes(selected.id)));}}/>}</div></div>;
+  if(round)return <div data-book-checkpoint={round.checkpoint||undefined} className={`chronicle-activity-shell ${activityLeaving?'is-completing':''}`}><div className="activity-exit-sparkles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(item=><i key={item}/>)}</div><div ref={activityPaper} className="chronicle-activity-paper"><ReadingRound key={`${round.chapter.id}-${round.checkpoint}`} learnerId={learnerId} previewMode={previewMode} reviewMode={reviewMode} localMode={deviceProgress} chapter={round.chapter} checkpoint={round.checkpoint}
     onBack={()=>setRound(null)} onPractice={()=>setRound({chapter:round.chapter,checkpoint:false})} onComplete={(passed,deviceOnly=false)=>{
       if(!sandbox&&round.checkpoint&&passed){pathwayEvent('book-complete',selected.id);pathwayEvent('stop-complete',selected.id,'check');}
       const nextPracticed=practiceFinished||!round.checkpoint;
@@ -273,7 +276,6 @@ function ReadingRound({learnerId,previewMode,reviewMode,localMode=false,chapter,
   const lastTracked=useRef('');
   useEffect(()=>{if(!complete && lastTracked.current!==taskKey){lastTracked.current=taskKey;track('task-start');}},[taskKey,complete]);
   const audioItem=useRef(0);
-  const heading=useRef<HTMLElement>(null);
   const practice=usePracticeSession(sandbox||localMode?null:learnerId,3,`aral-${chapter.id}-${active.word}`,active.word);
   const recorder=useCvcRecorder(sandbox||localMode?undefined:practice);
   const sound=useBridgeAudio('/audio/stage3');
@@ -357,10 +359,6 @@ function ReadingRound({learnerId,previewMode,reviewMode,localMode=false,chapter,
     return()=>controller.abort();
   },[checkpoint,sandbox,localMode,chapter.id,roundNumber]);
   useEffect(()=>{setTiles(shuffleReading([...active.word].map((letter,id)=>({letter,id}))));},[tasks,index]);
-  useEffect(()=>{
-    if(lanternPractice)heading.current?.parentElement?.scrollTo({top:0});
-    else heading.current?.scrollIntoView({block:'start'});
-  },[index,complete,lanternSortDone,lanternPractice]);
   useEffect(()=>()=>{if(clip)URL.revokeObjectURL(clip);},[clip]);
   function save(result:EvidenceResult,response:string|null,kind:'selection'|'construction'|'speech_prediction') {
     // Checkpoint evidence is inserted atomically by the recognition API.
@@ -398,11 +396,13 @@ function ReadingRound({learnerId,previewMode,reviewMode,localMode=false,chapter,
     track('hint');
     const hint=ladder[hintsUsed];
     if(!hint||done)return;
-    setHintsUsed(hintsUsed+1);setMessage(hintLine(hint,active));
+    // For words without artwork, Milo reads the example in the usual hint line.
+    const scene=hint==='picture'?WORD_SCENES[active.word]:undefined;
+    if(scene){setHeard(true);setHelped(true);}
+    setHintsUsed(hintsUsed+1);setMessage(scene??hintLine(hint,active));
     if(!heard&&hintNeedsWord(active))void hear();
     if(hint==='hear_point'||hint==='hear_word'||(hint==='show_me'&&firstBook&&active.kind==='build'))void hear();
     if(hint==='hear_story')void sound.narrateText({file:'',text:active.clue!.replace('___','blank')}).catch(()=>{});
-    if(hint==='picture'&&WORD_SCENES[active.word])hearScene(WORD_SCENES[active.word]);
     if(hint!=='show_me')return;
     if(!remediation)returnLater();
     if(active.kind==='build'&&!firstBook){
@@ -410,11 +410,6 @@ function ReadingRound({learnerId,previewMode,reviewMode,localMode=false,chapter,
       setShowing(true);setPlaced(showMeOrder(active.word,tiles));
       window.setTimeout(()=>{if(live.current&&item===audioItem.current){setPlaced([]);setShowing(false);}},1800);
     }
-  }
-  // A context scene spoken before answering is a model, so it counts as help (FR-3.5, FR-4.7).
-  function hearScene(line:string) {
-    if(!done){setHeard(true);setHelped(true);}
-    void sound.narrateText({file:'',text:line});
   }
   async function hear() {
     if(heard)track('replay');
@@ -617,7 +612,7 @@ if(!live.current)return;
   if(chapter.id==='crown'&&!checkpoint&&!crownForgeDone)return <main className="reading-journey reading-round reading-round--crown"><header className="reading-heading"><button className="reading-icon activity-back-button" onClick={leaveRound} aria-label="Back to journey"><ArrowLeft/></button><h1>The Crown Chamber</h1><span>Forge 1 / 1</span></header><CrownJewelForge learnerId={learnerId} onComplete={()=>{saveGuidedActivity(learnerId,chapter.id,'crown-forge');setCrownForgeDone(true);}}/></main>;
   return <main className={`reading-journey reading-round reading-round--${chapter.id}`}>
     <AdventureBackdrop theme={CHRONICLES[READING_CHAPTERS.findIndex(c=>c.id===chapter.id)]?.emblem}/>
-    <header ref={heading} className="reading-heading"><button className="reading-icon activity-back-button" onClick={leaveRound} aria-label="Back to journey" title="Back to journey"><ArrowLeft/></button><div><p className="reading-eyebrow">{checkpoint?'Word checkpoint':'Practice adventure'}</p><h1>{chapter.title}</h1></div><span>{complete?tasks.length:index+1} / {tasks.length}</span></header>
+    <header className="reading-heading"><button className="reading-icon activity-back-button" onClick={leaveRound} aria-label="Back to journey" title="Back to journey"><ArrowLeft/></button><div><p className="reading-eyebrow">{checkpoint?'Word checkpoint':'Practice adventure'}</p><h1>{chapter.title}</h1></div><span>{complete?tasks.length:index+1} / {tasks.length}</span></header>
     <div className={`reading-round-progress ${remediation?'is-returning':''}`} role="progressbar" aria-label={remediation?'Practice-again progress':'Challenge progress'} aria-valuemin={0} aria-valuemax={tasks.length} aria-valuenow={complete?tasks.length:index+(done?1:0)}><span style={{width:`${Math.max(4,((complete?tasks.length:index+(done?1:0))/tasks.length)*100)}%`}}/></div>
     {complete?<ReadingCompletion chapter={chapter} checkpoint={checkpoint} pass={Boolean(pass)} reviewMode={Boolean(reviewMode)} successes={successes} originalTaskCount={originalTaskCount} correctedCount={correctedCount} unassessed={unassessed} spokenStations={spokenStations} words={[...new Set(tasks.filter(task=>task.kind==='read').map(task=>task.word))]} onPractice={onPractice} onRestart={restartRound} onReturn={()=>onComplete(Boolean(pass),checkpointFallback)}/>:<>
       <div className="reading-narration"><CharacterCompanion state={recording?'listening':sound.isPlaying?'speaking':answerState==='correct'?'celebrating':answerState==='incorrect'||misses>0?'encouraging':'idle'} size={90}/><div><span>{remediation?'Milo brought this one back':'Milo says'}</span><h2>{roundPrompt}</h2><MiloSays text={message||'Take your time. There is no timer to beat.'} speak={speakOverride&&message===speakOverride.message?speakOverride.speak:(message?message:`${roundPrompt} Take your time. There is no timer to beat.`)}/></div></div>
@@ -638,14 +633,30 @@ if(!live.current)return;
         active.kind==='repair'||active.kind==='change'?<><div className="reading-change">{active.fromWord&&<><span className="reading-target">{active.fromWord}</span><ArrowRight aria-label="changes to"/></>}<div className="reading-target">{[...active.word].map((letter,i)=><span key={i}>{i===active.missing&&!done?'_':letter}</span>)}</div></div>{!firstBook&&<button className="reading-secondary" onClick={()=>void hear()} disabled={sound.isPlaying}><Volume2/>{lanternPractice?'Hear the word':'Hear the new word'}</button>}<div className="reading-tiles">{shuffleFixedLetters(active).map((letter,_i,letters)=><button key={letter} className={choiceHint(letters,active.word[active.missing],letter)} disabled={done||!heard||choiceHint(letters,active.word[active.missing],letter)==='is-faded'} onClick={()=>answer(active.word.slice(0,active.missing)+letter+active.word.slice(active.missing+1))}>{letter}</button>)}</div></>:
         active.kind==='listen'?<><Headphones className="reading-big-icon"/>{!firstBook&&<button className="reading-primary" onClick={()=>void hear()} disabled={sound.isPlaying}><Volume2/>Hear the mystery word</button>}<div className="reading-choices">{active.options.map(w=><button key={w} className={choiceHint(active.options,active.word,w)??(selectedAnswer===w?(answerState==='correct'?'is-correct':'is-wrong'):'')} aria-label={selectedAnswer===w&&answerState==='correct'?`${w}, correct`:w} disabled={!heard||done||choiceHint(active.options,active.word,w)==='is-faded'} onClick={()=>answer(w)}>{w}{selectedAnswer===w&&answerState==='correct'&&<CheckCircle2 aria-hidden="true"/>}</button>)}</div></>:
         active.kind==='meaning'?<><BookOpen className="reading-big-icon"/><p className="reading-story">{active.clue}</p>{!checkpoint&&<button className="reading-secondary" disabled={sound.isPlaying} onClick={()=>{setHelped(true);void sound.narrateText({file:'',text:active.clue!.replace('___','blank')}).catch(()=>setMessage('Audio could not play.'));}}><Volume2/>Hear the story</button>}<div className="reading-meaning-pictures">{active.options.map(w=><button key={w} className={choiceHint(active.options,active.word,w)??(selectedAnswer===w?(answerState==='correct'?'is-correct':'is-wrong'):'')} disabled={done||busy||choiceHint(active.options,active.word,w)==='is-faded'} onClick={()=>void answerMeaning(w)} aria-label={w}><ReadingAnchorArt word={w}/><span>{w}</span>{selectedAnswer===w&&answerState==='correct'&&<CheckCircle2 className="reading-picture-check" aria-hidden="true"/>}</button>)}</div></>:
-          <>{(!checkpoint||done)&&<ReadingWordPicture word={active.word} onHear={hearScene} hearDisabled={busy||sound.isPlaying}/>}<div className="reading-target">{active.word}</div><div className="reading-actions">{(!firstBook||!done)&&<button className={`reading-primary ${recording?'is-listening':''}`} data-recording={recording} disabled={busy||done||sound.isPlaying} onClick={()=>void record()}>{recording?<><span className="recording-pulse" aria-hidden="true"/><span className="recording-live">Live</span></>:<Mic/>}<span>{recording?`Recording · ${seconds}`:busy?'Checking...':`Say ${active.word}`}</span></button>}{reviewMode&&!done&&<details className="book-practice-help"><summary>Preview tools</summary><button className="reading-secondary" disabled={busy} onClick={()=>{markCorrect();setSpokenStations(words=>chapter.id==='lanterns'?addLitLantern(words,active.word,'matched'):chapter.id==='market'?addStockedLabel(words,active.word,'matched'):chapter.id==='garden'?addBloomedWord(words,active.word,'matched'):chapter.id==='bridge'?addRaisedPlank(words,active.word,'matched'):chapter.id==='hall'?addTransformedWord(words,active.word,'matched'):chapter.id==='keys'?addUnlockedWord(words,active.word,'matched'):chapter.id==='library'?addRestoredStory(words,active.word,'matched'):chapter.id==='tower'?addAwakenedVowelWord(words,active.word,'matched'):chapter.id==='crown'?addRestoredCrownWord(words,active.word,'matched'):addSpokenStation(words,active.word,'matched'));setMessage('Preview result. No voice was assessed.');}}>Preview success</button></details>}</div>{clip&&<div className="reading-voice-replay"><audio ref={clipPlayer} src={clip} preload="metadata"/><button className="reading-icon" title="Hear my voice" aria-label="Hear my voice" onClick={()=>{if(clipPlayer.current)void playOnSpeaker(clipPlayer.current).catch(()=>{});}}><Volume2/></button><span>My voice</span></div>}</>}
-        {done&&active.kind!=='read'&&active.kind!=='meaning'&&<ReadingWordPicture word={active.word} onHear={hearScene} hearDisabled={sound.isPlaying}/>}
+          <>{(!checkpoint||done)&&<ReadingWordPicture word={active.word}/>}<div className="reading-target">{active.word}</div><div className="reading-actions">{(!firstBook||!done)&&<button className={`reading-primary ${recording?'is-listening':''}`} data-recording={recording} disabled={busy||done||sound.isPlaying} onClick={()=>void record()}>{recording?<><span className="recording-pulse" aria-hidden="true"/><span className="recording-live">Live</span></>:<Mic/>}<span>{recording?`Recording · ${seconds}`:busy?'Checking...':`Say ${active.word}`}</span></button>}{reviewMode&&!done&&<details className="book-practice-help"><summary>Preview tools</summary><button className="reading-secondary" disabled={busy} onClick={()=>{markCorrect();setSpokenStations(words=>chapter.id==='lanterns'?addLitLantern(words,active.word,'matched'):chapter.id==='market'?addStockedLabel(words,active.word,'matched'):chapter.id==='garden'?addBloomedWord(words,active.word,'matched'):chapter.id==='bridge'?addRaisedPlank(words,active.word,'matched'):chapter.id==='hall'?addTransformedWord(words,active.word,'matched'):chapter.id==='keys'?addUnlockedWord(words,active.word,'matched'):chapter.id==='library'?addRestoredStory(words,active.word,'matched'):chapter.id==='tower'?addAwakenedVowelWord(words,active.word,'matched'):chapter.id==='crown'?addRestoredCrownWord(words,active.word,'matched'):addSpokenStation(words,active.word,'matched'));setMessage('Preview result. No voice was assessed.');}}>Preview success</button></details>}</div>{clip&&<div className="reading-voice-replay"><audio ref={clipPlayer} src={clip} preload="metadata"/><button className="reading-icon" title="Hear my voice" aria-label="Hear my voice" onClick={()=>{if(clipPlayer.current)void playOnSpeaker(clipPlayer.current).catch(()=>{});}}><Volume2/></button><span>My voice</span></div>}</>}
+        {done&&active.kind!=='read'&&active.kind!=='meaning'&&<ReadingWordPicture word={active.word}/>}
         {answerState&&<div className={`reading-answer-banner is-${answerState}`} role="status">{answerState==='correct'?<CheckCircle2 aria-hidden="true"/>:<RotateCcw aria-hidden="true"/>}<div><strong>{answerState==='correct'?'Correct!':'We can try this again'}</strong><span>{answerState==='correct'?`${active.word} is complete.`:'This word will come back after a few more challenges.'}</span></div></div>}
       </section>
-      <footer className="reading-round-footer">{!done&&(checkpoint?<details key={index} className="book-practice-help"><summary>Need help?</summary><button className="reading-secondary" disabled={busy} onClick={()=>void skip()}>Try another word</button></details>:<div className="reading-help">
-        {firstBook&&heard&&<button className="reading-secondary reading-help-button" disabled={busy||sound.isPlaying} onClick={()=>void hear()}><Volume2 aria-hidden="true"/>Hear again</button>}
-        {hintsUsed<ladder.length?<button className={`reading-secondary reading-help-button ${misses>0?'is-offered':''}`} disabled={busy||showing||sound.isPlaying} onClick={giveHint}><Lightbulb aria-hidden="true"/>{ladder[hintsUsed]==='show_me'?'Show me how':'Help'}</button>:<button className="reading-secondary reading-help-button" disabled={busy} onClick={()=>void skip()}>Skip for now</button>}
-      </div>)}{done&&<button className="reading-primary" onClick={()=>next()}>{answerState==='incorrect'?'Next challenge':'Continue'}<ArrowRight/></button>}</footer>
+      <footer className="reading-round-footer">
+        {done ? (
+          <button className="reading-primary" onClick={()=>next()}>{answerState==='incorrect'?'Next challenge':'Continue'}<ArrowRight/></button>
+        ) : checkpoint ? (
+          <details key={index} className="book-practice-help">
+            <summary>Need help?</summary>
+            <button className="reading-secondary" disabled={busy} onClick={()=>void skip()}><SkipForward aria-hidden="true"/>Skip</button>
+          </details>
+        ) : (
+          <div className="reading-help">
+            {firstBook&&heard&&<button className="reading-secondary reading-help-button" disabled={busy||sound.isPlaying} onClick={()=>void hear()}><Volume2 aria-hidden="true"/>Hear again</button>}
+            {hintsUsed<ladder.length&&(
+              <button className={`reading-secondary reading-help-button ${misses>0?'is-offered':''}`} disabled={busy||showing||sound.isPlaying} onClick={giveHint}>
+                <Lightbulb aria-hidden="true"/>{ladder[hintsUsed]==='show_me'?'Show me how':'Help'}
+              </button>
+            )}
+            {hintsUsed>0&&<button className="reading-secondary" disabled={busy} onClick={()=>void skip()}><SkipForward aria-hidden="true"/>Skip</button>}
+          </div>
+        )}
+      </footer>
     </>}
   </main>;
 }
@@ -691,7 +702,7 @@ function ReadingCompletion({chapter,checkpoint,pass,reviewMode,successes,origina
     {crown&&!checkpoint&&<CrownChamberVoiceTrail active="" restored={spokenStations}/>} 
     <p className="reading-finish-message">{reviewMode?'Preview complete. No learner score or progress was saved.':checkpoint?(pass?(lanterns?'You read all six lantern words. The Word Market is ready for your next adventure.':market?'You read every market label independently. The Secret Garden is ready for you.':garden?'You read all six garden words, including the short-i contrast. The Castle Drawbridge is ready for you.':bridge?'You read all six short-u words independently. The Hall of Changing Words is ready for you.':hall?'You changed one sound at a time and read all six words independently. The Key Keeper is ready for you.':keys?'You listened from beginning to end and read all six word keys independently. The Royal Library is ready for you.':library?'You chose words that made sense and read all six independently. The Vowel Tower is ready for you.':tower?'You compared short and long vowels and read five long-vowel words independently. The Crown Chamber is ready.':crown?'You read all eight crown words independently. Every chronicle is complete, Crown Reader!':'You read the words independently. A new book is ready for your next adventure.'):'You finished every challenge and practiced every word. We can make them even stronger together.'):gatePractice?`${spokenStations.length} of 3 word stations reached. The words am, at, and mat are ready for your next story.`:lanterns?`${spokenStations.length} of 6 word lanterns are glowing. Short a, e, and i are ready for the tower.`:market?`${spokenStations.length} of ${MARKET_WORDS.length} word stalls are stocked. You built each CVC label from beginning to end.`:garden?`${spokenStations.length} of ${GARDEN_WORDS.length} garden words are blooming. You listened for short o and spotted bin's different middle sound.`:bridge?`${spokenStations.length} of ${DRAWBRIDGE_WORDS.length} drawbridge planks are raised. You listened for short u in every word.`:hall?`${spokenStations.length} of ${CHANGING_WORDS.length} word runes are glowing. You changed one sound while keeping the other sounds in place.`:keys?`${spokenStations.length} of ${KEY_WORDS.length} word locks are open. You listened for beginning and ending sounds.`:library?`${spokenStations.length} of ${LIBRARY_WORDS.length} royal books are restored. You chose words that made sense in each story.`:tower?`${spokenStations.length} of ${VOWEL_TOWER_WORDS.length} tower windows are shining. You compared short words, silent-e words, and the ee vowel team.`:crown?`${spokenStations.length} of ${CROWN_CHAMBER_WORDS.length} crown jewels are shining. You brought together vowel listening, word building, meaning, and reading.`:'Every practice visit can bring a different mix of words.'}</p>
     <div className="reading-actions reading-finish-actions">{checkpoint&&!pass?<button className="reading-primary" onClick={onPractice}><Puzzle/>Practice these words</button>:<button className="reading-primary" onClick={returnOnce}><Sparkles/>Returning to my book</button>}</div>
-    <details className="reading-finish-more" onToggle={event=>{if(event.currentTarget.open)window.requestAnimationFrame(()=>event.currentTarget.scrollIntoView({block:'nearest',behavior:'smooth'}));}}><summary>More choices</summary><div>{checkpoint&&!pass&&<button className="reading-secondary" onClick={returnOnce}><ArrowLeft/>Back to my book</button>}<button className="reading-secondary" onClick={onRestart}><RotateCcw/>{checkpoint?'Try the challenge again':'Play again'}</button></div><p>{reviewMode?`${successes} of ${originalTaskCount} preview steps completed.`:`${successes} of ${originalTaskCount} completed on the first try${correctedCount?`; ${correctedCount} practiced again`:''}${unassessed?`; ${unassessed} saved for later`:''}.`}</p></details>
+    <details className="reading-finish-more"><summary>More choices</summary><div>{checkpoint&&!pass&&<button className="reading-secondary" onClick={returnOnce}><ArrowLeft/>Back to my book</button>}<button className="reading-secondary" onClick={onRestart}><RotateCcw/>{checkpoint?'Try the challenge again':'Play again'}</button></div><p>{reviewMode?`${successes} of ${originalTaskCount} preview steps completed.`:`${successes} of ${originalTaskCount} completed on the first try${correctedCount?`; ${correctedCount} practiced again`:''}${unassessed?`; ${unassessed} saved for later`:''}.`}</p></details>
   </section>;
 }
 function taskPrompt(task:ReadingTask) {

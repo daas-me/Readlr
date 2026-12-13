@@ -1,12 +1,13 @@
 import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 
 interface LandingProps {
   onGetStarted: () => void;
   onSignIn: () => void;
+  onAbout: () => void;
 }
 
-export function Landing({ onGetStarted, onSignIn }: LandingProps) {
+export function Landing({ onGetStarted, onSignIn, onAbout }: LandingProps) {
   return (
     <div className="size-full bg-[var(--paper)] flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden">
       <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[var(--accent-soft)] opacity-70" />
@@ -14,6 +15,10 @@ export function Landing({ onGetStarted, onSignIn }: LandingProps) {
       <div className="absolute top-1/3 right-1/4 w-3 h-3 rounded-full bg-[#FB7185]" />
       <div className="absolute bottom-1/4 left-1/4 w-2 h-2 rounded-full bg-[#10B981]" />
 
+      <button type="button" onClick={onAbout}
+        className="absolute right-4 top-4 md:right-8 md:top-8 z-20 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-[#5140c6] shadow-sm border border-[#ded8ff] hover:bg-[#f3efff]">
+        <BookOpen size={18} aria-hidden="true" /> About
+      </button>
       <motion.div
         initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

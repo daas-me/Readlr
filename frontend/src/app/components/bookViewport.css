@@ -1,0 +1,398 @@
+/* Size against the paper, not the screen: browser chrome, the book binding and
+   the review toolbar all change the height available to the learner. */
+.chronicle-activity-paper {container:activity / size;overflow:clip}
+.chronicle-activity-paper > :is(.reading-journey,.camp-lesson,.book-blending-lesson) {
+  --gutter:clamp(8px,2cqw,24px);
+  width:100%;
+  min-height:100%;
+  height:auto;
+  padding:clamp(6px,1.4cqh,16px) var(--gutter) clamp(12px,2cqh,20px)!important;
+  overflow:visible;
+  scrollbar-gutter:auto;
+}
+
+/* Let the artwork take the spare room. The footer keeps its own row, even
+   when a response adds a sentence, a replay control and a result banner. */
+.chronicle-activity-paper .reading-round,
+.chronicle-activity-paper .reading-round:has(.reading-play) {
+  display:flex;
+  flex-direction:column;
+}
+.chronicle-activity-paper .reading-round > .reading-heading {
+  grid-template-columns:44px minmax(0,1fr) auto;
+  min-height:44px;
+  margin:0;
+  gap:10px;
+  padding:0;
+  border:0;
+}
+.chronicle-activity-paper .reading-heading :is(h1,p) {margin:0;line-height:1.18}
+.chronicle-activity-paper .reading-heading > span {white-space:nowrap}
+.chronicle-activity-paper .reading-round-progress {height:10px;margin:8px 0}
+.chronicle-activity-paper .reading-round > .reading-narration {
+  margin:0 0 8px;
+  min-height:0;
+  padding:0;
+}
+.chronicle-activity-paper .reading-narration :is(h2,p) {margin:0;line-height:1.25}
+.chronicle-activity-paper .reading-round:has(.reading-play) .reading-play {
+  flex:1 0 auto;
+  height:auto;
+  min-height:0!important;
+  min-width:0;
+  padding:clamp(10px,2cqh,24px) var(--gutter) clamp(14px,2.5cqh,28px);
+  gap:clamp(8px,1.5cqh,18px);
+}
+.chronicle-activity-paper .reading-round:has(.reading-play) .reading-round-footer {
+  margin:0;
+  padding:16px 0 0;
+  min-height:0;
+  align-items:center;
+}
+.chronicle-activity-paper .reading-play > :not(.activity-scene) {max-width:100%;flex-shrink:0}
+.chronicle-activity-paper .reading-play > :is(.reading-tiles,.reading-choices) {margin:4px 0 8px}
+.chronicle-activity-paper .reading-play .reading-answer-banner {padding:6px 12px;line-height:1.2}
+.chronicle-activity-paper .reading-play .reading-actions:empty,
+.chronicle-activity-paper .reading-play--solved :is(.reading-tiles,.reading-actions,.gate-letter-bank) {display:none}
+.chronicle-activity-paper .reading-play--solved .gate-carriages {margin-bottom:16px}
+.chronicle-activity-paper .gate-word-model {line-height:1.15;margin:0 0 12px}
+.chronicle-activity-paper .gate-word-model strong {display:inline-block;margin-left:10px}
+.chronicle-activity-paper .gate-voice-journey {padding-bottom:14px}
+.chronicle-activity-paper .reading-round :is(.vowel-tower-voice-trail,.crown-voice-trail) {
+  grid-template-columns:repeat(auto-fit,minmax(min(80px,21%),1fr));
+  max-width:100%;
+}
+.chronicle-activity-paper .reading-play .reading-story {padding:6px 14px;line-height:1.3;margin:0}
+.chronicle-activity-paper .reading-meaning-pictures {grid-template-columns:repeat(3,minmax(0,180px))}
+
+/* The introductory game occupies the space below its title, not a second
+   full page. Give its interactive pieces priority over scenery. */
+.chronicle-activity-paper .reading-round > :is(.market-builder,.garden-seed-game,.drawbridge-builder,.changing-mirror-game,.key-keeper-game,.royal-story-game,.lantern-sort) {
+  flex:1 0 auto;height:auto;overflow:visible;
+}
+.chronicle-activity-paper :is(.market-builder-scene,.garden-seed-scene,.drawbridge-builder-scene,.changing-mirror-scene,.key-keeper-scene,.royal-library-scene,.lantern-sort-scene) {
+  flex:1 0 auto;min-height:min-content;
+}
+.chronicle-activity-paper .gate-orchard {margin-block:auto;min-height:0;padding:12px}
+.chronicle-activity-paper .gate-pictures {min-height:0;margin:12px auto}
+.chronicle-activity-paper .gate-orchard-progress {margin-top:12px}
+.chronicle-activity-paper .gate-orchard > .reading-primary {margin-top:10px}
+
+/* Summary and checkpoint choices remain on the same sheet. */
+.chronicle-activity-paper .reading-round .reading-summary {
+  width:100%;min-height:0;margin:auto!important;gap:10px;padding:12px 4px!important;
+}
+.chronicle-activity-paper .reading-summary .checkpoint-word-badges {flex-wrap:wrap;gap:8px}
+.chronicle-activity-paper .reading-summary .checkpoint-word-badges > span {min-width:0;padding:5px 10px}
+.chronicle-activity-paper .reading-summary--crown h2 {color:var(--ink);text-shadow:none}
+
+@container activity (max-height:760px) or (max-width:620px) {
+  .chronicle-activity-paper .reading-round > .reading-heading {gap:6px}
+  .chronicle-activity-paper .reading-heading h1 {font-size:21px}
+  .chronicle-activity-paper .reading-heading > span {font-size:14px}
+  .chronicle-activity-paper .reading-round-progress {height:8px;margin:5px 0}
+  .chronicle-activity-paper .reading-round > .reading-narration {gap:8px}
+  .chronicle-activity-paper .reading-round :is(.reading-narration,.reading-heading) > .milo-companion {
+    width:52px!important;height:52px!important;
+  }
+  .chronicle-activity-paper .reading-narration h2 {font-size:19px}
+  .chronicle-activity-paper .reading-narration p {font-size:15px}
+  .chronicle-activity-paper .reading-narration > div > span:first-child {display:none}
+  .chronicle-activity-paper .reading-round:has(.reading-play) .reading-target {font-size:40px}
+  .chronicle-activity-paper .reading-play > .reading-word-picture {width:96px;height:84px;margin:0}
+  .chronicle-activity-paper .reading-meaning-pictures button {min-height:0;padding:6px}
+  .chronicle-activity-paper .reading-meaning-pictures svg:not(.reading-picture-check) {width:76px;height:68px;max-width:100%}
+  .chronicle-activity-paper .reading-play .reading-big-icon {width:48px;height:48px;padding:8px}
+  .chronicle-activity-paper .reading-play .reading-answer-banner {min-width:0}
+  .chronicle-activity-paper .reading-answer-banner strong {font-size:18px}
+  .chronicle-activity-paper .reading-play > .book-sequential-action {min-height:0}
+  .chronicle-activity-paper .reading-play :is(.reading-choices,.reading-tiles) > button:not(.reading-icon) {
+    min-width:54px;min-height:54px;padding:4px 9px;font-size:23px;
+  }
+  .chronicle-activity-paper .reading-play .reading-choices > button {min-width:68px}
+  .chronicle-activity-paper .reading-round .reading-summary {gap:6px;padding-block:6px!important}
+  .chronicle-activity-paper .reading-summary h2 {font-size:22px}
+  .chronicle-activity-paper .reading-summary .milo-companion {width:90px!important;height:90px!important}
+  .chronicle-activity-paper .reading-summary .checkpoint-finish-scene {height:90px;transform:scale(.66);margin-bottom:-38px}
+  .chronicle-activity-paper .reading-summary .reading-finish-message {font-size:15px;line-height:1.3}
+  .chronicle-activity-paper .reading-summary .checkpoint-word-badges strong {font-size:19px}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header {min-height:0;padding-block:4px}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header h2 {font-size:19px;margin:0}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header p {line-height:1.25;margin:2px 0;font-size:14px}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header .milo-companion {width:50px!important;height:50px!important}
+  .chronicle-activity-paper .gate-pictures .gate-piece {width:min(22cqw,110px);height:110px;padding:3px}
+  .chronicle-activity-paper .gate-pictures .gate-piece svg {width:60px;height:60px}
+  .chronicle-activity-paper .gate-basket {height:116px;grid-template-rows:32px 1fr}
+  .chronicle-activity-paper .gate-basket .gate-token {height:68px}
+  .chronicle-activity-paper .gate-basket .gate-token svg {height:44px;width:44px}
+}
+
+@container activity (max-width:520px) {
+  .chronicle-activity-paper .reading-play > .reading-tiles {gap:6px}
+  .chronicle-activity-paper .reading-play .reading-tiles > button:not(.reading-icon) {min-width:44px;width:44px}
+  .chronicle-activity-paper .reading-play .reading-choices > button.is-correct svg {position:absolute;right:-8px;top:-9px;background:#087c52;border-radius:50%;width:21px;height:21px}
+  .chronicle-activity-paper .reading-play .reading-choices {gap:10px}
+  .chronicle-activity-paper .reading-round .reading-actions {justify-content:center}
+  .chronicle-activity-paper .reading-round-footer .reading-help {gap:8px}
+  .chronicle-activity-paper .reading-help .reading-secondary {padding-inline:10px}
+  .chronicle-activity-paper .gate-letter-bank {gap:10px;margin:25px 0 5px;min-height:0}
+  .chronicle-activity-paper .gate-letter-bank .gate-piece {width:54px;height:54px}
+  .chronicle-activity-paper .gate-carriages {gap:6px}
+  .chronicle-activity-paper .gate-carriage {width:56px;height:62px}
+  .chronicle-activity-paper .gate-stations {gap:6px}
+  .chronicle-activity-paper .gate-stations > span {min-width:72px}
+}
+
+/* Voice trails and the word stay together; feedback replaces the idle mic. */
+@container activity (max-height:900px) {
+  .chronicle-activity-paper .reading-play--read .reading-word-picture {height:74px;width:86px}
+  .chronicle-activity-paper .reading-play--read .gate-voice-journey {min-height:0;padding-top:52px}
+  .chronicle-activity-paper .reading-round:has(.reading-play) .gate-voice-rail {height:96px}
+  .chronicle-activity-paper .gate-voice-train svg {width:40px;height:40px}
+  .chronicle-activity-paper .gate-voice-train span {padding:2px 8px;font-size:17px}
+  .chronicle-activity-paper .gate-stations > span {padding:3px}
+  .chronicle-activity-paper :is(.vowel-tower-voice-trail,.crown-voice-trail) {padding:10px;gap:6px}
+  .chronicle-activity-paper :is(.vowel-tower-voice-trail,.crown-voice-trail) > div {min-height:52px}
+  .chronicle-activity-paper .vowel-tower-voice-trail strong {font-size:17px}
+}
+@container activity (max-height:720px) {
+  .chronicle-activity-paper .reading-play--meaning .reading-big-icon {display:none}
+  .chronicle-activity-paper .reading-play--read:has(.reading-voice-replay) .reading-word-picture {display:none}
+  .chronicle-activity-paper .reading-play--read .gate-voice-journey {padding-top:0}
+  .chronicle-activity-paper .reading-play--read .gate-stations {display:none}
+  .chronicle-activity-paper .reading-play--read .gate-depot {display:none}
+  .chronicle-activity-paper .reading-play--read .gate-voice-journey {padding-bottom:0}
+  .chronicle-activity-paper .reading-play--read .gate-voice-rail {margin-block:0}
+  .chronicle-activity-paper .reading-play--solved .reading-big-icon {display:none}
+}
+
+/* Blending and single-sound activities share the same binding as challenges. */
+.chronicle-activity-paper > .book-blending-lesson {
+  display:flex;flex-direction:column;justify-content:space-evenly;
+}
+.chronicle-activity-paper .book-blend-toolbar {margin-bottom:auto}
+.chronicle-activity-paper .book-blend-scene {flex:1 0 auto}
+.chronicle-activity-paper .book-blend-board {max-width:100%}
+.chronicle-activity-paper .book-sound-join {width:100%;gap:clamp(8px,5cqw,96px)}
+.chronicle-activity-paper .book-sound-join > span,
+.chronicle-activity-paper .blend-word-dock :is(i,i>span) {
+  width:clamp(44px,min(14cqw,10cqh),82px);
+  height:clamp(50px,min(17cqw,11cqh),92px);
+  font-size:clamp(32px,6cqh,52px);
+}
+.chronicle-activity-paper .book-blend-board .book-sound-join,
+.chronicle-activity-paper .blend-word-dock {min-height:0}
+.chronicle-activity-paper .blend-word-dock.is-filled {min-height:80px}
+.chronicle-activity-paper .book-blend-board .blend-letter-glyph {font:inherit;line-height:1}
+.chronicle-activity-paper .blend-result-label {font-size:18px;line-height:1.25;min-height:0}
+.chronicle-activity-paper .camp-lesson .camp-learning-window {overflow:visible}
+@container activity (max-height:720px) {
+  .chronicle-activity-paper .camp-lesson .camp-picture-stage {height:24cqh}
+  .chronicle-activity-paper .camp-lesson .camp-focus-picture {height:100%;width:100%}
+  .chronicle-activity-paper .camp-lesson .camp-lesson-narration {min-height:0;padding:4px 8px}
+  .chronicle-activity-paper .camp-lesson .camp-lesson-narration .milo-companion {width:60px!important;height:60px!important}
+  .chronicle-activity-paper .camp-lesson :is(.camp-lesson-steps,.camp-learning-window,.camp-lesson-controls,.camp-replay) {margin-block:6px}
+  .chronicle-activity-paper .camp-lesson .camp-word {margin-top:4px}
+  .chronicle-activity-paper .camp-lesson .camp-word-phrase {margin:4px 0}
+  .chronicle-activity-paper .book-blend-board {padding:10px;gap:12px}
+  .chronicle-activity-paper .book-blending-lesson .book-blend-scene .milo-companion {width:14cqh!important;height:14cqh!important}
+  .chronicle-activity-paper .book-blend-scene > svg {width:17cqh;height:14cqh}
+}
+
+/* Short landscape screens: use the left side for instructions and navigation
+   instead of stacking them above and below the play field. */
+@container activity (min-width:530px) and (max-height:510px) {
+  .chronicle-activity-paper .reading-round:has(.reading-play) {
+    display:grid;
+    grid-template-columns:minmax(202px,31%) minmax(0,1fr);
+    grid-template-rows:auto auto 1fr auto;
+    column-gap:12px;
+  }
+  .chronicle-activity-paper .reading-round:has(.reading-play) .reading-play {
+    grid-area:1/2/5/3;gap:8px;padding:10px;
+  }
+  .chronicle-activity-paper .reading-round:has(.reading-play) .reading-narration {
+    flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px;
+  }
+  .chronicle-activity-paper .reading-round:has(.reading-play) .reading-round-footer {
+    justify-content:center;padding-top:4px;
+  }
+  .chronicle-activity-paper .reading-help {gap:6px}
+  .chronicle-activity-paper .reading-help .reading-secondary {padding:6px;gap:4px;min-height:44px}
+  .chronicle-activity-paper .reading-heading h1 {font-size:18px}
+  .chronicle-activity-paper .reading-heading p {display:none}
+  .chronicle-activity-paper .reading-round .reading-play .reading-word-picture {height:56px;width:70px}
+  .chronicle-activity-paper .reading-meaning-pictures {gap:8px}
+  .chronicle-activity-paper .reading-round :is(.vowel-tower-voice-trail,.crown-voice-trail) {
+    grid-template-columns:repeat(6,minmax(0,1fr));padding:10px 6px 6px;
+  }
+  .chronicle-activity-paper .reading-round .crown-voice-trail {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chronicle-activity-paper .reading-play .gate-train-builder .gate-carriage {width:62px;height:68px}
+  .chronicle-activity-paper .reading-play .gate-letter-bank .gate-piece {width:58px;height:58px}
+  .chronicle-activity-paper .reading-play .gate-letter-bank {margin:24px 0 4px;min-height:0}
+  .chronicle-activity-paper .reading-play--read:has(.reading-voice-replay) .reading-word-picture {display:none}
+  .chronicle-activity-paper .reading-play .reading-voice-replay {position:absolute;bottom:12px;right:12px}
+  .chronicle-activity-paper .reading-play .reading-voice-replay span {display:none}
+  .chronicle-activity-paper .reading-play .reading-answer-banner {max-width:72%}
+  .chronicle-activity-paper .reading-round .reading-summary .milo-companion,
+  .chronicle-activity-paper .reading-summary :is(.gate-summary-scene,.checkpoint-finish-scene) {display:none}
+  .chronicle-activity-paper .reading-round:has(.reading-summary) > .reading-round-progress {display:none}
+  .chronicle-activity-paper .reading-summary .reading-finish-message {margin:0!important}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header > div > span:first-child {display:none}
+  .chronicle-activity-paper .reading-round > :is(section,div) > header {margin-block:0;padding:0;gap:8px}
+  .chronicle-activity-paper .gate-orchard {padding:6px}
+  .chronicle-activity-paper .gate-orchard h2 {font-size:19px}
+  .chronicle-activity-paper .gate-orchard p {margin:0;min-height:0}
+  .chronicle-activity-paper .gate-orchard .gate-pictures {margin-block:6px}
+  .chronicle-activity-paper .gate-pictures > div {display:flex;align-items:center}
+  .chronicle-activity-paper .gate-orchard .gate-basket {height:86px;grid-template-rows:24px 1fr;padding:2px}
+  .chronicle-activity-paper .gate-basket .gate-token {height:42px;display:flex;align-items:center}
+  .chronicle-activity-paper .gate-basket strong {font-size:24px}
+  .chronicle-activity-paper .gate-orchard .gate-piece {display:flex;align-items:center;width:128px;height:70px}
+  .chronicle-activity-paper .gate-orchard .gate-piece span {font-size:16px}
+  .chronicle-activity-paper .gate-orchard-progress {display:none}
+  .chronicle-activity-paper > .book-blending-lesson {
+    display:grid;grid-template-columns:34% minmax(0,1fr);grid-template-rows:44px 1fr auto auto auto;
+    align-content:center;column-gap:12px;
+  }
+  .chronicle-activity-paper .book-blend-board {grid-area:1/2/6/3;align-self:center;margin:auto}
+  .chronicle-activity-paper .book-blend-scene {align-self:center}
+  .chronicle-activity-paper .book-blending-lesson h2 {font-size:19px}
+  .chronicle-activity-paper .book-blending-lesson p {font-size:15px}
+  .chronicle-activity-paper .camp-lesson .camp-learning-window {
+    display:grid;grid-template-columns:36% 1fr;align-items:center;column-gap:12px;
+  }
+  .chronicle-activity-paper .camp-lesson .camp-picture-stage {grid-area:1/1/4/2;height:46cqh}
+  .chronicle-activity-paper .camp-lesson .camp-lesson-steps {display:none}
+  .chronicle-activity-paper .camp-lesson .camp-lesson-controls {min-height:0}
+}
+
+/* Keep the moving lift and the crown puzzle inside their scenes. */
+.chronicle-activity-paper .vowel-tower-scene {min-height:clamp(320px,63cqh,590px)}
+.chronicle-activity-paper .is-awake .vowel-lift-choices {display:none}
+.chronicle-activity-paper .vowel-tower-scene .vowel-lift-next {left:28px;right:auto;bottom:35px;transform:none}
+.chronicle-activity-paper .tower-building {height:82%;display:grid;grid-template-columns:repeat(2,1fr);place-items:center;padding-block:12px}
+.chronicle-activity-paper .tower-building > i {position:static;width:56px;height:clamp(36px,8cqh,52px)}
+.chronicle-activity-paper .tower-building > i:last-child {grid-column:span 2;grid-row:1}
+.chronicle-activity-paper .crown-forge-scene {
+  min-height:clamp(280px,62cqh,560px);display:grid;grid-template-columns:1fr 1fr;
+  align-content:center;justify-items:center;align-items:center;gap:14px;padding:16px;
+}
+.chronicle-activity-paper .crown-forge-scene > :is(.crown-jewel-tray,.crown-forge-display,.crown-forge-next) {
+  position:relative;inset:auto;transform:none;width:auto;max-width:100%;
+}
+.chronicle-activity-paper .crown-forge-scene .crown-forge-display {grid-row:span 2}
+.chronicle-activity-paper .crown-forge-scene .crown-jewel-tray {padding:10px 14px}
+.chronicle-activity-paper .crown-jewel-tray button {width:clamp(54px,8cqw,90px);height:clamp(66px,10cqh,92px)}
+@container activity (max-width:650px) or (max-height:520px) {
+  .chronicle-activity-paper .reading-round > :is(.vowel-lift-game,.crown-forge-game) > header {
+    display:flex;gap:6px;padding-inline:0;
+  }
+  .chronicle-activity-paper :is(.vowel-lift-game,.crown-forge-game) > header > b {font-size:12px;flex:0 0 66px;padding:4px}
+  .chronicle-activity-paper :is(.vowel-lift-game,.crown-forge-game) > header > div > span:first-child {display:none}
+  .chronicle-activity-paper .great-reading-crown {zoom:.6}
+  .chronicle-activity-paper .crown-word-socket {min-width:112px;font-size:28px;padding:4px}
+  .chronicle-activity-paper .crown-jewel-tray > div {margin-top:5px}
+  .chronicle-activity-paper .crown-forge-display {gap:6px}
+}
+@container activity (min-width:530px) and (max-height:510px) {
+  .chronicle-activity-paper .vowel-tower-scene {min-height:272px}
+  .chronicle-activity-paper .vowel-tower-scene .tower-building {width:32%;height:78%}
+  .chronicle-activity-paper .vowel-tower-scene .tower-roof {left:-10%;width:120%;height:48px;top:-46px}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-choices {left:2%;bottom:24px;transform:none;width:29%;padding:10px}
+  .chronicle-activity-paper .vowel-lift-choices > div {gap:4px}
+  .chronicle-activity-paper .vowel-lift-choices button {width:100%;height:54px}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-car {left:auto;right:5%;width:22%;bottom:18px}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-next {left:2%;max-width:29%}
+  .chronicle-activity-paper .crown-forge-scene {min-height:0;padding:12px}
+}
+@container activity (width < 530px) or ((max-width:650px) and (height > 510px)) {
+  .chronicle-activity-paper .crown-forge-scene {grid-template-columns:1fr}
+  .chronicle-activity-paper .crown-forge-scene .crown-forge-display {grid-row:auto}
+  .chronicle-activity-paper .vowel-tower-scene {min-height:clamp(390px,69cqh,580px)}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-choices {top:8px;bottom:auto;padding:6px;width:max-content}
+  .chronicle-activity-paper .vowel-lift-choices > div {margin-top:2px}
+  .chronicle-activity-paper .vowel-lift-choices button {width:54px;height:50px}
+  .chronicle-activity-paper .vowel-tower-scene .tower-building {height:55%;width:54%;left:30%}
+  .chronicle-activity-paper .vowel-tower-scene .tower-roof {width:114%;height:40px;top:-38px;left:-7%}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-car {bottom:25px;left:auto;right:4%;width:32%}
+  .chronicle-activity-paper .vowel-tower-scene .vowel-lift-next {top:20px;bottom:auto;left:50%;transform:translateX(-50%)}
+}
+
+/* The leaf and page controls always share one viewport, even in single-page mode. */
+.book-world.book-centered-world {min-height:0;overflow:clip;padding-bottom:10px}
+.book-centered-world .chronicle-volume {flex:1;min-height:0}
+.book-centered-world .chronicle-volume .album-binding {flex:1;min-height:0}
+.chronicle-volume .album-paper-stack {height:100%;min-height:0;container: leaf / size}
+.chronicle-volume .album-page-controls {flex:none;margin-top:12px}
+.chronicle-volume .chronicle-page-frame > .chronicle-page {
+  height:auto;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);overflow:visible;
+}
+.chronicle-volume .chronicle-page > :is(.chronicle-story-spread,.book-trail-page) {height:auto;min-height:0}
+.chronicle-volume .chronicle-story-spread > div:last-child {overflow:visible}
+.chronicle-volume .book-trail-page .book-page-map {min-height:clamp(130px,36cqh,260px)!important}
+.chronicle-volume .book-page-map .book-map-stop {
+  --token-half:40px;
+  --label-space:78px;
+  margin-top:calc(-1 * var(--token-half));
+  top:clamp(calc(var(--token-half) + 4px),var(--stop-y),calc(100% - var(--token-half) - var(--label-space)))!important;
+}
+@media (max-width:700px), (max-height:550px) {
+  .book-centered-world .book-world-header {padding:4px 12px;min-height:0}
+  .book-centered-world .book-world-header h1 {font-size:19px;line-height:1.12;margin:0}
+  .book-centered-world .book-world-header p {margin:0}
+  .book-centered-world .book-world-skill {width:42px;height:42px}
+  .book-centered-world .chronicle-volume {margin-top:2px;width:calc(100% - 16px)}
+  .book-centered-world .chronicle-volume .album-binding {padding:6px 8px 8px}
+  .chronicle-volume .album-page-controls {margin-top:8px}
+  .chronicle-volume .chronicle-page {min-height:0}
+}
+@container leaf (max-width:690px) and (orientation:portrait) {
+  .chronicle-volume .chronicle-story-spread {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .chronicle-volume .chronicle-story-picture {min-height:clamp(90px,20cqh,180px);padding:0}
+  .chronicle-volume .story-hero {width:min(34%,20cqh);margin-top:0}
+  .chronicle-volume .chronicle-story-picture > .milo-companion {width:14cqh!important;height:14cqh!important}
+  .chronicle-volume .book-trail-page > header {height:auto;gap:6px}
+  .chronicle-volume .book-trail-page > header > div:not(.milo-companion) {max-width:none}
+}
+@container leaf (max-width:690px) or (max-height:420px) {
+  .chronicle-volume .chronicle-story-spread > div:last-child {padding:10px 14px}
+  .chronicle-volume .chronicle-story-spread h2 {font-size:22px;margin:3px 0 6px}
+  .chronicle-volume .chronicle-story-spread p {line-height:1.35;font-size:16px;margin:4px 0}
+  .chronicle-volume .chronicle-story-spread .reading-secondary {margin-top:8px;min-height:44px;padding:6px 14px}
+  .chronicle-volume .chronicle-story-spread .storybook-story::first-letter {font-size:2.2em}
+  .chronicle-volume .story-mission {margin-top:6px;padding:4px 8px}
+  .chronicle-volume .story-mission-icon {height:30px;width:30px}
+  .chronicle-volume .story-chips {margin-top:6px}
+  .chronicle-volume .book-page-hint {margin-top:4px}
+  .chronicle-volume .book-trail-page {padding:8px!important}
+  .chronicle-volume .book-trail-page h2 {margin:0;font-size:19px}
+  .chronicle-volume .book-trail-page .book-trail-narration {margin:0;font-size:14px;line-height:1.3}
+  .chronicle-volume .book-page-map .book-map-stop {--token-half:33px;width:min(30%,140px);gap:3px}
+  .chronicle-volume .book-map-token {width:62px;height:66px}
+  .chronicle-volume .book-map-token > svg:not(.lucide) {width:54px;height:54px}
+  .chronicle-volume .book-map-stop :is(small,strong) {padding:3px 4px;text-align:center}
+}
+
+@container leaf (max-width:390px) {
+  .chronicle-volume .book-trail-page .book-page-map {min-height:196px!important}
+  .chronicle-volume .book-page-map .book-map-stop {--label-space:120px}
+}
+@container leaf (max-height:340px) and (orientation:landscape) {
+  .chronicle-volume .chronicle-story-spread {grid-template-columns:38% 62%}
+  .chronicle-volume .chronicle-story-spread .story-text {padding:6px 12px}
+  .chronicle-volume .chronicle-story-picture {min-height:0;padding:0}
+  .chronicle-volume .story-hero {width:min(46%,40cqh)}
+  .chronicle-volume .story-word-tile b {width:19px;height:23px;font-size:15px}
+  .chronicle-volume .chronicle-story-picture > .milo-companion {width:66px!important;height:66px!important}
+  .chronicle-volume .chronicle-story-spread :is(.story-chips,.book-page-hint) {display:none}
+  .chronicle-volume .chronicle-story-spread .story-mission {padding-block:2px;margin:2px 0}
+  .chronicle-volume .chronicle-story-spread .story-text h2 {font-size:20px;margin:0}
+  .chronicle-volume .chronicle-story-spread .story-text p {margin:2px 0;font-size:15px}
+  .chronicle-volume .book-trail-page > header {height:auto}
+  .chronicle-volume .book-trail-page > header > div:not(.milo-companion) {max-width:none}
+  .chronicle-volume .book-trail-page .book-page-map {min-height:122px!important}
+  .chronicle-volume .book-page-map .book-map-stop {--token-half:25px;--label-space:62px;width:30%}
+  .chronicle-volume .book-map-token {width:48px;height:50px}
+  .chronicle-volume .book-map-token > svg:not(.lucide) {width:42px;height:42px}
+}

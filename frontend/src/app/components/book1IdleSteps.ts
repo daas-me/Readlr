@@ -20,7 +20,7 @@ const CHOICES = ['.reading-tiles', '.reading-choices', '.reading-meaning-picture
 // In order of priority. The worked example can narrow the ring to the relevant piece.
 export const BOOK1_IDLE_STEPS: readonly IdleStep[] = [
   tap('mic-free', '.camp-lesson .book-practice-help[open] .camp-text-button:not(:disabled)', 'Practice without recording.'),
-  tap('mic-help', '.camp-lesson:has(.camp-record:not(:disabled)) .book-practice-help:not([open])>summary,.reading-round:has(.reading-play--read) .reading-help .reading-help-button:not(:disabled):last-child', 'Tap here for help.'),
+  tap('mic-help', '.camp-lesson:has(.camp-record:not(:disabled)) .book-practice-help:not([open])>summary,.reading-round:has(.reading-play--read) .reading-help .reading-help-button:not(:disabled):has(.lucide-lightbulb)', 'Tap here for help.'),
   tap('next', `.reading-round-footer>.reading-primary${READY}`, 'Tap to keep going.'),
   tap('continue', `.reading-finish-actions .reading-primary${READY},.gate-orchard>.reading-primary,.book-sequential-action .world-primary${READY}:not(.camp-record):not(${HEAR_ICON})`, 'Tap the glowing one.'),
   tap('hear', `.book-sequential-action .world-primary${READY}${HEAR_ICON},.book-sequential-action>.reading-primary${READY}${HEAR_ICON}`, 'Tap here to hear the word.'),
